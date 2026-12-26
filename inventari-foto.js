@@ -17,7 +17,8 @@ let espera;
 window.addEventListener('message', e=>{
     if(!valid||e.origin!==origen||e.source!==pare||!e.data||e.data.token!==token||e.data.protocol!=='inventari-foto-v1') return;
     if(e.data.tipus==='autoritzat'&&!acabat){autoritzat=true;clearTimeout(espera);estat('Prem Activar càmera.');controls();}
-    if(e.data.tipus==='rebuda'&&enviant){acabat=true;aturar();netejar();controls();estat('Imatge rebuda pel formulari. Torna a la pestanya de l’inventari.');window.close();}
+    if(e.data.tipus==='error'&&enviant){enviant=false;controls();estat('El formulari ha rebutjat la fotografia. Revisa el missatge a l’inventari.');}
+    if(e.data.tipus==='rebuda'&&!acabat){acabat=true;aturar();netejar();controls();estat('Imatge rebuda pel formulari. Torna a la pestanya de l’inventari.');window.close();}
 });
 el('activar').onclick=async()=>{
     if(!autoritzat||stream||enviant||acabat)return;
@@ -37,7 +38,24 @@ el('capturar').onclick=()=>{
         netejar();blob=b;url=URL.createObjectURL(b);el('foto').src=url;el('foto').hidden=false;estat('Revisa la fotografia i confirma-la.');controls();},'image/jpeg',0.85);
 };
 el('repetir').onclick=()=>{netejar();controls();el('activar').click();};
-el('enviar').onclick=()=>{if(!blob||enviant||acabat)return;enviant=true;controls();estat('Retornant la fotografia al formulari…');missatge('foto',{blob});setTimeout(()=>{if(!acabat){estat('No s’ha confirmat el retorn. Torna a l’inventari i comprova el formulari.');}},8000);};
+// Enviem només text Base64, sense transferir Blob ni utilitzar la xarxa.
+let intent = 0;
+el('enviar').onclick=()=>{
+    if(!blob||enviant||acabat)return;
+    enviant=true; controls(); estat('Preparant la fotografia per al retorn…');
+    const actual=++intent, lector=new FileReader();
+    function error(text){if(actual!==intent||acabat)return; enviant=false; controls(); estat(text);}
+    lector.onerror=()=>error('No s’ha pogut llegir la fotografia. Torna-ho a provar.');
+    lector.onload=()=>{
+        if(actual!==intent||acabat)return;
+        const prefix='data:image/jpeg;base64,', resultat=String(lector.result||'');
+        if(!resultat.startsWith(prefix)){error('Format de fotografia incorrecte.');return;}
+        try {missatge('foto',{base64:resultat.slice(prefix.length)});estat('Fotografia enviada. Torna al formulari si no canvia de pestanya.');}
+        catch(e){error('Error enviant la fotografia: '+e.message);return;}
+        setTimeout(()=>{if(enviant)error('No s’ha confirmat el retorn. Comprova el formulari abans de reintentar.');},25000);
+    };
+    lector.readAsDataURL(blob);
+};
 el('cancel').onclick=()=>{acabat=true;aturar();netejar();controls();missatge('cancel');window.close();estat('Captura cancel·lada. Tanca aquesta pestanya.');};
 window.addEventListener('pagehide',()=>{aturar();netejar();});
 if(valid){missatge('preparat');espera=setTimeout(()=>{if(!autoritzat)estat('No s’ha establert el canal amb l’inventari. Tanca aquesta pestanya i torna-ho a provar.');},10000);}else{estat('Obre aquesta pàgina des del botó Fer fotografia de l’Inventari TIC.');}
