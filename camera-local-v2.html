@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src blob:; media-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; worker-src 'none'">
+<title>Càmera local</title><link rel="stylesheet" href="camera-local-v2.css"><script defer src="camera-local-v2.js"></script></head>
+<body><main><h1>📷 Càmera local</h1><p>Enfoca només el material. Evita persones i documents amb dades personals.</p>
+<p id="estat" role="status" aria-live="polite">Prem Activar càmera.</p>
+<video id="video" autoplay playsinline muted hidden></video><img id="foto" alt="Fotografia capturada" hidden>
+<button id="activar" type="button">Activar càmera</button><button id="capturar" type="button" disabled>Capturar fotografia</button>
+<button id="repetir" type="button" disabled>Repetir fotografia</button>
+<a id="desar" class="boto" download="captura-incidencia.jpg" hidden>Desar JPEG al dispositiu</a>
+<button id="aturar" type="button" disabled>Aturar càmera / cancel·lar</button>
+<div class="avis"><strong>Per tornar al formulari:</strong><ol><li>Desa el JPEG i confirma que s'ha baixat.</li><li>Torna a la pestanya de l'inventari o obre'n la drecera habitual.</li><li>Si s'ha recarregat, recupera l'esborrany del menú.</li><li>Prem «Seleccionar imatge» i tria el JPEG de Baixades.</li></ol></div>
+<p>La imatge es processa al dispositiu. Aquesta pàgina no incorpora cap servei de pujada, ni cap comunicació amb l'aplicació.</p>
+</main></body></html>
